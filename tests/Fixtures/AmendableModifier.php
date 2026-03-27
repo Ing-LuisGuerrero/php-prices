@@ -81,7 +81,7 @@ class AmendableModifier implements PriceAmendable
      * @param null|\Whitecube\Price\Vat $vat
      * @return null|\Brick\Money\Money
      */
-    public function apply(Money $build, $units, $perUnit, Money $exclusive = null, Vat $vat = null) : ?Money
+    public function apply(Money $build, $units, $perUnit, ?Money $exclusive = null, ?Vat $vat = null) : ?Money
     {
         return $build->multipliedBy('1.25', RoundingMode::HALF_UP);
     }

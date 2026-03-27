@@ -54,5 +54,5 @@ interface PriceAmendable
      * @param null|\Whitecube\Price\Vat $vat
      * @return null|\Brick\Money\Money
      */
-    public function apply(Money $build, $units, $perUnit, Money $exclusive = null, Vat $vat = null) : ?Money;
+    public function apply(Money $build, $units, $perUnit, ?Money $exclusive = null, ?Vat $vat = null) : ?Money;
 }

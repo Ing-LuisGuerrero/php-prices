@@ -202,7 +202,7 @@ class Calculator
      * @param null|\Whitecube\Price\Vat $vat
      * @return \Brick\Money\Money
      */
-    protected function applyModifier(PriceAmendable $modifier, array $result, $perUnit, $postVat = false, Money $exclusive = null, Vat $vat = null)
+    protected function applyModifier(PriceAmendable $modifier, array $result, $perUnit, $postVat = false, ?Money $exclusive = null, ?Vat $vat = null)
     {
         $updated = $modifier->apply($result['amount'], $this->price->units(), $perUnit, $exclusive, $vat);
 
