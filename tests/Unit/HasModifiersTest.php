@@ -226,6 +226,7 @@ it('can verify the README intro example', function() {
     expect($price->inclusive()->__toString())->toBe('EUR 18.50');
 
     $price->setUnits(1.476);
+    var_dump($price->units());
 
     expect($price->inclusive()->__toString())->toBe('EUR 27.31');
 

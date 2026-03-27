@@ -8,6 +8,7 @@ use Brick\Money\AbstractMoney;
 use Brick\Money\Money;
 use Whitecube\Price\Price;
 use Brick\Math\BigNumber;
+use Whitecube\Price\BrickMoneyInput;
 
 class Vat
 {
@@ -27,7 +28,7 @@ class Vat
     public function __construct(BigNumber|int|float|string $value, Price $price)
     {
         $this->price = $price;
-        $this->percentage = BigDecimal::of($value);
+        $this->percentage = BigDecimal::of(BrickMoneyInput::normalizeScalar($value));
     }
 
     /**
@@ -51,8 +52,8 @@ class Vat
      */
     public function apply(AbstractMoney $exclusive): AbstractMoney
     {
-        $multiplier = $this->percentage->dividedBy(100, $this->percentage->getScale() + 2, RoundingMode::UP);
+        $multiplier = $this->percentage->dividedBy(100, $this->percentage->getScale() + 2, RoundingMode::Up);
 
-        return $exclusive->multipliedBy($multiplier, Price::getRounding('vat'));
+        return $exclusive->multipliedBy((string) $multiplier, Price::getRounding('vat'));
     }
 }

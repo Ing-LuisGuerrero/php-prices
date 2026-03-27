@@ -27,8 +27,8 @@ class Price implements \JsonSerializable
      * @var array
      */
     static protected array $rounding = [
-        'exclusive' => RoundingMode::HALF_UP,
-        'vat' => RoundingMode::HALF_UP,
+        'exclusive' => RoundingMode::HalfUp,
+        'vat' => RoundingMode::HalfUp,
     ];
 
     /**
@@ -65,13 +65,15 @@ class Price implements \JsonSerializable
      */
     public static function __callStatic(string $method, array $arguments): null|string|static
     {
+        $arguments = BrickMoneyInput::normalizeMethodArguments($method, $arguments);
+
         if(strpos($method, 'format') === 0) {
             return static::callFormatter(substr($method, 6), ...$arguments);
         }
 
         try {
             $currency = ISOCurrencyProvider::getInstance()->getCurrency(strtoupper($method));
-            $base = Money::ofMinor($arguments[0], $currency);
+            $base = Money::ofMinor((string) $arguments[0], $currency);
             $units = $arguments[1] ?? 1;
         } catch (\Exception $e) {
             $base = Money::$method(...$arguments);
@@ -94,7 +96,7 @@ class Price implements \JsonSerializable
      */
     public static function getRounding(string $moment): RoundingMode
     {
-        return static::$rounding[$moment] ?? RoundingMode::UNNECESSARY;
+        return static::$rounding[$moment] ?? RoundingMode::Unnecessary;
     }
 
     /**
@@ -180,7 +182,7 @@ class Price implements \JsonSerializable
 
         $parts = floor($this->units);
 
-        $remainder = $amount->multipliedBy($this->units - $parts, RoundingMode::FLOOR);
+        $remainder = $amount->multipliedBy((string) ($this->units - $parts), RoundingMode::Floor);
 
         $allocated = $amount->minus($remainder);
 
@@ -196,7 +198,7 @@ class Price implements \JsonSerializable
             $rounding = static::getRounding('exclusive');
         }
 
-        return $amount->multipliedBy($this->units, $rounding);
+        return $amount->multipliedBy((string) $this->units, $rounding);
     }
 
     /**
@@ -229,7 +231,7 @@ class Price implements \JsonSerializable
      */
     public function __toString(): string
     {
-        return $this->inclusive()->to(new DefaultContext, static::getRounding('vat'))->__toString();
+        return $this->inclusive()->toContext(new DefaultContext, static::getRounding('vat'))->__toString();
     }
 
     public function jsonSerialize(): array
@@ -238,24 +240,26 @@ class Price implements \JsonSerializable
         $incl = $this->inclusive();
 
         return [
-            'base' => $this->getRational($this->base)->getAmount(),
+            'base' => $this->serializeAmount($this->base),
             'currency' => $this->base->getCurrency()->getCurrencyCode(),
             'units' => $this->units,
             'vat' => $this->vat->percentage(),
             'total' => [
-                'exclusive' => $this->getRational($excl)->getAmount(),
-                'inclusive' => $this->getRational($incl)->getAmount(),
+                'exclusive' => $this->serializeAmount($excl),
+                'inclusive' => $this->serializeAmount($incl),
             ],
         ];
     }
 
-    protected function getRational(AbstractMoney $money): RationalMoney
+    protected function serializeAmount(AbstractMoney $money): string
     {
         if(is_a($money, RationalMoney::class)) {
-            return $money;
+            return $money->getAmount()->getNumerator() . '/' . $money->getAmount()->getDenominator();
         }
 
-        return $money->toRational();
+        $factor = 10 ** $money->getCurrency()->getDefaultFractionDigits();
+
+        return $money->getMinorAmount() . '/' . $factor;
     }
 
     /**
@@ -269,8 +273,8 @@ class Price implements \JsonSerializable
         }
 
         $base = (strpos($value['base'], '/'))
-            ? RationalMoney::of($value['base'], $value['currency'])
-            : Money::ofMinor($value['base'], $value['currency']);
+            ? RationalMoney::of((string) $value['base'], $value['currency'])
+            : Money::ofMinor((string) $value['base'], $value['currency']);
 
         return (new static($base, $value['units']))
             ->setVat($value['vat']);

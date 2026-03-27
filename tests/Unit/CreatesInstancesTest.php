@@ -69,6 +69,13 @@ it('creates instances from static Money API methods with one default unit', func
     expect($major->units())->toBe(floatval(1));
 });
 
+it('creates instances from static Money API methods with float values', function() {
+    $major = Price::of(6.5, 'EUR');
+
+    expect($major)->toBeInstanceOf(Price::class);
+    expect($major->__toString())->toBe('EUR 6.50');
+});
+
 it('creates instances from parsed string with one default unit', function() {
     $price = Price::parse('2.20', 'EUR');
 
@@ -90,6 +97,6 @@ it('creates instances from rational money', function() {
 
     $price = new Price($money);
 
-    expect($price->inclusive()->simplified()->__toString())->toBe('EUR 5/3');
+    expect($price->inclusive()->__toString())->toBe('EUR 5/3');
     expect($price->__toString())->toBe('EUR 1.67');
 });

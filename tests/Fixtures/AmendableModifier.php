@@ -63,6 +63,6 @@ class AmendableModifier implements PriceAmendable
      */
     public function apply(AbstractMoney $build, $units, $perUnit, ?AbstractMoney $exclusive = null, ?Vat $vat = null) : ?AbstractMoney
     {
-        return $build->multipliedBy(1.25, RoundingMode::HALF_UP);
+        return $build->multipliedBy('1.25', RoundingMode::HalfUp);
     }
 }

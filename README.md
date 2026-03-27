@@ -223,7 +223,7 @@ $price = new Price($base);
 
 // A rounding mode is mandatory in order to do the division,
 // which causes rounding errors down the line
-$price->dividedBy(12, RoundingMode::HALF_UP)->multipliedBy(11);
+$price->dividedBy(12, RoundingMode::HalfUp)->multipliedBy(11);
 
 $price->getMinorAmount(); // 913 minor units ❌
 ```
@@ -244,7 +244,7 @@ $price = new Price($base);
 $price->dividedBy(12)->multipliedBy(11);
 
 // But rounding can occur at the very end
-$price->to(new CustomContext(2), RoundingMode::HALF_UP)->getMinorAmount(); // 917 minor units ✅
+$price->to(new CustomContext(2), RoundingMode::HalfUp)->getMinorAmount(); // 917 minor units ✅
 ```
 
 For more information, see [brick/money's documentation on the matter](https://github.com/brick/money#advanced-calculations).
@@ -494,7 +494,7 @@ class SomeRandomModifier implements PriceAmendable
 
         // Otherwise add $2.00 per unit
         $supplement = Money::of(2, 'EUR');
-        return $build->plus($perUnit ? $supplement : $supplement->multipliedBy($units, RoundingMode::HALF_UP));
+        return $build->plus($perUnit ? $supplement : $supplement->multipliedBy($units, RoundingMode::HalfUp));
     }
 }
 ```

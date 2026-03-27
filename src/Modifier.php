@@ -232,10 +232,10 @@ class Modifier implements PriceAmendable
 
             $argument = is_a($action['arguments'][0] ?? null, AbstractMoney::class)
                     ? $action['arguments'][0]
-                    : Money::ofMinor($action['arguments'][0] ?? 0, $build->getCurrency());
+                    : Money::ofMinor((string) ($action['arguments'][0] ?? 0), $build->getCurrency());
 
             if($this->appliesPerUnit() && (! $perUnit) && $units > 1) {
-                $argument = $argument->multipliedBy($units, Price::getRounding('exclusive'));
+                $argument = $argument->multipliedBy((string) $units, Price::getRounding('exclusive'));
             }
 
             $action['arguments'][0] = $argument;
@@ -249,6 +249,8 @@ class Modifier implements PriceAmendable
      */
     protected function applyStackAction(array $action, AbstractMoney $build): AbstractMoney
     {
+        $action['arguments'] = BrickMoneyInput::normalizeMethodArguments($action['method'], $action['arguments'] ?? []);
+
         return call_user_func_array([$build, $action['method']], $action['arguments'] ?? []);
     }
 }
