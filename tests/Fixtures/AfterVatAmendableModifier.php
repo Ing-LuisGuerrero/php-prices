@@ -66,6 +66,6 @@ class AfterVatAmendableModifier implements PriceAmendable
     {
         $tax = Money::ofMinor(100, 'EUR');
 
-        return $build->plus($perUnit ? $tax : $tax->multipliedBy((string) $units, RoundingMode::HalfUp));
+        return $build->plus($perUnit ? $tax : $tax->multipliedBy($units, RoundingMode::HALF_UP));
     }
 }

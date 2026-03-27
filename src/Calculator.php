@@ -109,12 +109,9 @@ class Calculator
         $this->vat($perUnit);
 
         $vat = $this->price->vat();
-        $context = $this->price->context();
 
         $result = [
-            'amount' => is_null($context)
-                ? Money::zero($this->price->currency())
-                : Money::zero($this->price->currency(), context: $context),
+            'amount' => Money::zero($this->price->currency(), $this->price->context()),
             'modifications' => [],
         ];
 
@@ -129,12 +126,9 @@ class Calculator
     protected function getVatResult(bool $perUnit): AbstractMoney
     {
         $vat = $this->price->vat(true);
-        $context = $this->price->context();
 
         if(! $vat) {
-            return is_null($context)
-                ? Money::zero($this->price->currency())
-                : Money::zero($this->price->currency(), context: $context);
+            return Money::zero($this->price->currency(), $this->price->context());
         }
 
         $exclusive = $this->exclusiveBeforeVat($perUnit)['amount'];

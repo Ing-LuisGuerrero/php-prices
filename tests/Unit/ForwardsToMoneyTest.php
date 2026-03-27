@@ -17,16 +17,6 @@ it('forwards modifications to base Money instance', function() {
     expect($price->__toString())->toBe('EUR 6.75');
 });
 
-it('casts float arguments before forwarding Money operations', function() {
-    $price = new Price(Money::of(5, 'EUR'), 1);
-
-    $price->plus(1.5)
-        ->dividedBy(2.5)
-        ->multipliedBy(3.1);
-
-    expect($price->__toString())->toBe('EUR 8.06');
-});
-
 it('compares value to final amount', function() {
     $price = new Price(Money::ofMinor(500, 'EUR'), 2);
 
@@ -89,12 +79,4 @@ it('checks final amount equality', function() {
     expect($price->equals($string))->toBeTrue();
     expect($price->equals($money))->toBeTrue();
     expect($price->equals($other))->toBeTrue();
-});
-
-it('compares float values without passing them directly to Brick Money', function() {
-    $price = new Price(Money::ofMinor(500, 'EUR'), 2);
-
-    expect($price->compareTo(1000.0))->toBe(0);
-    expect($price->compareBaseTo(500.0))->toBe(0);
-    expect($price->equals(1000.0))->toBeTrue();
 });

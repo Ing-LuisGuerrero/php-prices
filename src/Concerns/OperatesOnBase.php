@@ -3,7 +3,6 @@
 namespace Whitecube\Price\Concerns;
 
 use Whitecube\Price\Price;
-use Whitecube\Price\BrickMoneyInput;
 use Brick\Money\AbstractMoney;
 use Brick\Money\Exception\MoneyMismatchException;
 use Brick\Money\Money;
@@ -19,8 +18,6 @@ trait OperatesOnBase
         $arguments = array_map(function($value) {
             return is_a($value, Price::class) ? $value->base() : $value;
         }, $arguments);
-
-        $arguments = BrickMoneyInput::normalizeMethodArguments($method, $arguments);
 
         $result = call_user_func_array([$this->base, $method], $arguments);
 
@@ -94,6 +91,6 @@ trait OperatesOnBase
             return $value;
         }
 
-        return Money::ofMinor((string) BrickMoneyInput::normalizeScalar($value), $this->currency());
+        return Money::ofMinor($value, $this->currency());
     }
 }
