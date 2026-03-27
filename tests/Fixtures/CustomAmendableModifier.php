@@ -105,6 +105,6 @@ class CustomAmendableModifier implements PriceAmendable
             return $build->plus($this->tax);
         }
 
-        return $build->plus($this->tax->multipliedBy($units, RoundingMode::HALF_UP));
+        return $build->plus($this->tax->multipliedBy((string) $units, RoundingMode::HALF_UP));
     }
 }

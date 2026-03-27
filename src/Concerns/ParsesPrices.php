@@ -22,7 +22,7 @@ trait ParsesPrices
         $parser = new Parser($value);
 
         $value = Money::ofMinor(
-            $parser->extractValue(),
+            (string) $parser->extractValue(),
             $currency ?? $parser->extractCurrency()
         );
 

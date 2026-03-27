@@ -32,7 +32,7 @@ class Vat
     public function __construct($value, Price $price)
     {
         $this->price = $price;
-        $this->percentage = BigDecimal::of($value);
+        $this->percentage = BigDecimal::of(is_float($value) ? (string) $value : $value);
     }
 
     /**
@@ -66,6 +66,6 @@ class Vat
     {
         $multiplier = $this->percentage->dividedBy(100, $this->percentage->getScale() + 2, RoundingMode::UP);
 
-        return $exclusive->multipliedBy($multiplier, Price::getRounding('vat'));
+        return $exclusive->multipliedBy((string) $multiplier, Price::getRounding('vat'));
     }
 }

@@ -82,13 +82,17 @@ class Price implements \JsonSerializable
      */
     public static function __callStatic($method, $arguments)
     {
+        if (in_array($method, ['of', 'ofMinor'], true) && isset($arguments[0]) && is_float($arguments[0])) {
+            $arguments[0] = (string) $arguments[0];
+        }
+
         if(strpos($method, 'format') === 0) {
             return static::callFormatter(substr($method, 6), ...$arguments);
         }
 
         try {
             $currency = ISOCurrencyProvider::getInstance()->getCurrency(strtoupper($method));
-            $base = Money::ofMinor($arguments[0], $currency);
+            $base = Money::ofMinor((string) $arguments[0], $currency);
             $units = $arguments[1] ?? 1;
         } catch (\Exception $e) {
             $base = Money::$method(...$arguments);
@@ -220,7 +224,7 @@ class Price implements \JsonSerializable
 
         $parts = floor($this->units);
 
-        $remainder = $amount->multipliedBy($this->units - $parts, RoundingMode::FLOOR);
+        $remainder = $amount->multipliedBy((string) ($this->units - $parts), RoundingMode::FLOOR);
 
         $allocated = $amount->minus($remainder);
 
@@ -240,7 +244,7 @@ class Price implements \JsonSerializable
             $rounding = static::getRounding('exclusive');
         }
 
-        return $amount->multipliedBy($this->units, $rounding);
+        return $amount->multipliedBy((string) $this->units, $rounding);
     }
 
     /**
@@ -321,7 +325,7 @@ class Price implements \JsonSerializable
             throw new \InvalidArgumentException('Cannot create Price from invalid argument (expects JSON string or Array)');
         }
 
-        $base = Money::ofMinor($value['base'], $value['currency']);
+        $base = Money::ofMinor((string) $value['base'], $value['currency']);
 
         return (new static($base, $value['units']))
             ->setVat($value['vat']);

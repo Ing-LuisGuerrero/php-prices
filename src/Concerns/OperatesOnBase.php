@@ -21,6 +21,10 @@ trait OperatesOnBase
             return is_a($value, Price::class) ? $value->base() : $value;
         }, $arguments);
 
+        if(in_array($method, ['plus', 'minus', 'multipliedBy', 'dividedBy', 'compareTo'], true) && isset($arguments[0]) && is_float($arguments[0])) {
+            $arguments[0] = (string) $arguments[0];
+        }
+
         $result = call_user_func_array([$this->base, $method], $arguments);
 
         if(! is_a($result, Money::class)) {
@@ -110,6 +114,6 @@ trait OperatesOnBase
             return $value;
         }
 
-        return Money::ofMinor($value, $this->currency());
+        return Money::ofMinor((string) $value, $this->currency());
     }
 }

@@ -298,10 +298,10 @@ class Modifier implements PriceAmendable
 
             $argument = is_a($action['arguments'][0] ?? null, Money::class)
                     ? $action['arguments'][0]
-                    : Money::ofMinor($action['arguments'][0] ?? 0, $build->getCurrency());
+                    : Money::ofMinor((string) ($action['arguments'][0] ?? 0), $build->getCurrency());
 
             if($this->appliesPerUnit() && (! $perUnit) && $units > 1) {
-                $argument = $argument->multipliedBy($units, Price::getRounding('exclusive'));
+                $argument = $argument->multipliedBy((string) $units, Price::getRounding('exclusive'));
             }
 
             $action['arguments'][0] = $argument;
@@ -319,6 +319,10 @@ class Modifier implements PriceAmendable
      */
     protected function applyStackAction($action, Money $build)
     {
+        if(in_array($action['method'], ['multipliedBy', 'dividedBy'], true) && isset($action['arguments'][0]) && is_float($action['arguments'][0])) {
+            $action['arguments'][0] = (string) $action['arguments'][0];
+        }
+
         return call_user_func_array([$build, $action['method']], $action['arguments'] ?? []);
     }
 }
